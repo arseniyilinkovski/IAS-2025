@@ -135,6 +135,30 @@ namespace SimpleIDE.Services
             await context.SaveChangesAsync();
             return true;
         }
+        public async Task<(bool Success, string Message, User? User)> LoginWithGoogleAsync(string login, string displayName)
+        {
+            using var context = CreateContext();
+
+            var user = await context.Users.FirstOrDefaultAsync(u => u.Username == login);
+
+            if (user == null)
+            {
+                // Создаем нового пользователя
+                user = new User
+                {
+                    Username = login,
+                    PasswordHash = BCrypt.Net.BCrypt.HashPassword(Guid.NewGuid().ToString()),
+                    IsAdmin = false,
+                    CreatedAt = DateTime.Now
+                };
+
+                context.Users.Add(user);
+                await context.SaveChangesAsync();
+            }
+
+            _currentUser = user;
+            return (true, $"Добро пожаловать, {displayName}!", user);
+        }
 
         public void Logout()
         {
