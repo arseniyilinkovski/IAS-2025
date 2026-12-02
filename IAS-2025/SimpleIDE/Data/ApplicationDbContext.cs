@@ -5,12 +5,10 @@ namespace SimpleIDE.Data
 {
     public class ApplicationDbContext : DbContext
     {
-        // Конструктор без параметров для использования в приложении
         public ApplicationDbContext()
         {
         }
 
-        // Конструктор с параметрами для DI (если понадобится)
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options)
         {
@@ -36,12 +34,10 @@ namespace SimpleIDE.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // Уникальный индекс для Username
             modelBuilder.Entity<User>()
                 .HasIndex(u => u.Username)
                 .IsUnique();
 
-            // Каскадное удаление папок и файлов при удалении пользователя
             modelBuilder.Entity<Folder>()
                 .HasOne(f => f.User)
                 .WithMany(u => u.Folders)

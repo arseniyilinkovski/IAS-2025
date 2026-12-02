@@ -2,9 +2,10 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:SimpleIDE.Controls"
-        Title="SimpleIDE - IAS-2025" Height="800" Width="1400"
+        Title="GabarIDE" Height="800" Width="1400"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource BackgroundDark}">
+        Background="{StaticResource BackgroundDark}"
+        Icon="/images/logo.jpg">
 
     <Grid>
         <Grid.ColumnDefinitions>
@@ -36,7 +37,7 @@
                             <MenuItem Header="📁 Создать папку" Click="CreateRootFolder_Click"/>
                             <MenuItem Header="📄 Создать файл" Click="CreateRootFile_Click"/>
                             <Separator/>
-                            <MenuItem Header="🔄 Обновить" Click="Refresh_Click"/>
+                            <MenuItem Header="💾 Сохранить всё" Click="SaveAllButton_Click"/>
                         </ContextMenu>
                     </TreeView.ContextMenu>
                 </TreeView>
@@ -111,8 +112,8 @@
                         <Button x:Name="UserManagementButton" Content="👥 Пользователи" 
         Background="#2196F3" Style="{StaticResource ModernButton}" 
         Click="UserManagement_Click" Visibility="Collapsed"/>
-                        <Button x:Name="RefreshButton" Content="🔄 Обновить" Background="{StaticResource PrimaryColor}" 
-        Style="{StaticResource ModernButton}" Click="Refresh_Click"/>
+                        <Button x:Name="SaveAllButton" Content="💾 Сохранить всё" Background="{StaticResource PrimaryColor}" 
+        Style="{StaticResource ModernButton}" Click="SaveAllButton_Click" ToolTip="Сохранить все открытые файлы (Ctrl + Shift + S)"/>
                         <Button x:Name="LogoutButton" Content="🚪 Выйти" Background="{StaticResource ErrorColor}" 
         Style="{StaticResource ModernButton}" Click="Logout_Click"/>
                     </StackPanel>   

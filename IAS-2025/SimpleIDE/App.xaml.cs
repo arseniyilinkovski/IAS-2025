@@ -20,7 +20,7 @@ namespace SimpleIDE
             DbContext = new ApplicationDbContext();
             DbContext.Database.EnsureCreated();
 
-            AuthService = new AuthService();  // Убрали DbContext из конструктора
+            AuthService = new AuthService();  
             FileSystemService = new FileSystemService(AuthService);
             TemplateService = new TemplateService(AuthService);
 
@@ -28,7 +28,6 @@ namespace SimpleIDE
             httpClient.Timeout = TimeSpan.FromSeconds(60);
             BackendService = new BackendService(httpClient);
 
-            // Всегда темная тема при запуске
             ThemeService.ApplyTheme(AppTheme.Dark);
 
             var loginWindow = new LoginWindow();

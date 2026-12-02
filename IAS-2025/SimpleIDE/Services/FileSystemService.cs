@@ -67,11 +67,32 @@ namespace SimpleIDE.Services
             if (_authService.CurrentUser == null)
                 return new List<Folder>();
 
-            return await context.Folders
+            var rootFolders = await context.Folders
                 .Where(f => f.UserId == _authService.CurrentUser.Id && f.ParentFolderId == null)
-                .Include(f => f.SubFolders)
-                .Include(f => f.Files)
                 .ToListAsync();
+
+            foreach (var folder in rootFolders)
+            {
+                await LoadFolderContentsRecursive(folder, context);
+            }
+
+            return rootFolders;
+        }
+
+        private async Task LoadFolderContentsRecursive(Folder folder, ApplicationDbContext context)
+        {
+            await context.Entry(folder)
+                .Collection(f => f.SubFolders)
+                .LoadAsync();
+
+            await context.Entry(folder)
+                .Collection(f => f.Files)
+                .LoadAsync();
+
+            foreach (var subFolder in folder.SubFolders)
+            {
+                await LoadFolderContentsRecursive(subFolder, context);
+            }
         }
 
         public async Task UpdateFileContentAsync(int fileId, string content)

@@ -21,7 +21,7 @@ namespace SimpleIDE.Models
         [ForeignKey("UserId")]
         public virtual User? User { get; set; }
 
-        public bool IsSystem { get; set; } = false; // Системные шаблоны нельзя удалить
+        public bool IsSystem { get; set; } = false; 
 
         public DateTime CreatedAt { get; set; } = DateTime.Now;
     }

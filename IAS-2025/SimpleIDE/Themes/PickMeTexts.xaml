@@ -2,7 +2,6 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:system="clr-namespace:System;assembly=mscorlib">
 
-    <!-- Забавные тексты для кнопок PickMe -->
     <system:String x:Key="RunButtonText">💖 ЗАПУСТИТЬ 💖</system:String>
     <system:String x:Key="ExampleButtonText">✨ ПРИМЕР ✨</system:String>
     <system:String x:Key="AdminButtonText">👸 СТАТЬ ПРИНЦЕССОЙ 👸</system:String>
@@ -15,7 +14,7 @@
     <system:String x:Key="NewFileButtonText">✨ НОВЫЙ ФАЙЛИК ✨</system:String>
     <system:String x:Key="WelcomeText">🌸🍭 ДОБРО ПОЖАЛОВАТЬ В PICKME EDITION! 🍭🌸
 
-Привет, сладкоежка! 💕
+Привет, сладкая! 💕
 
 Это не просто IDE - это твой личный
 розовый мир программирования! 🎀

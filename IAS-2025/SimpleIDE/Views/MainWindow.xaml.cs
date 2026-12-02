@@ -25,11 +25,61 @@ namespace SimpleIDE.Views
         }
         private void MainWindow_PreviewKeyDown(object sender, KeyEventArgs e)
         {
-            // Ctrl + S
             if (e.Key == Key.S && Keyboard.Modifiers == ModifierKeys.Control)
             {
                 SaveCurrentFile();
                 e.Handled = true;
+            }
+            else if (e.Key == Key.S && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift))
+            {
+                SaveAllFiles();
+                e.Handled = true;
+            }
+        }
+        private async void SaveAllFiles()
+        {
+            if (_openFiles.Count == 0)
+            {
+                OutputBox.Text = "ℹ️ Нет открытых файлов для сохранения";
+                return;
+            }
+
+            int savedCount = 0;
+
+            foreach (var file in _openFiles.Values)
+            {
+                if (_currentFile?.Id == file.Id && CodeEditor != null)
+                {
+                    file.Content = CodeEditor.Text;
+                }
+
+                await App.FileSystemService.UpdateFileContentAsync(file.Id, file.Content ?? "");
+                savedCount++;
+            }
+
+            _hasUnsavedChanges = false;
+
+            OutputBox.Text = $"💾 Сохранено файлов: {savedCount}";
+
+            if (_currentFile != null)
+            {
+                var content = _currentFile.Content ?? "";
+                var lines = content.Split('\n').Length;
+                var chars = content.Length;
+                FileInfoText.Text = $"📄 {_currentFile.Name} | Строк: {lines} | Символов: {chars} 💾 сохранено";
+            }
+
+            await Task.Delay(2000);
+            if (_currentFile != null)
+            {
+                var content = _currentFile.Content ?? "";
+                var lines = content.Split('\n').Length;
+                var chars = content.Length;
+                FileInfoText.Text = $"📄 {_currentFile.Name} | Строк: {lines} | Символов: {chars}";
+            }
+            else
+            {
+                FileInfoText.Text = "Нет открытого файла";
             }
         }
         private async void SaveCurrentFile()
@@ -44,7 +94,6 @@ namespace SimpleIDE.Views
                 var chars = content.Length;
                 FileInfoText.Text = $"📄 {_currentFile.Name} | Строк: {lines} | Символов: {chars} 💾 сохранено";
 
-                // Сбрасываем сообщение через 2 секунды
                 await Task.Delay(2000);
                 if (_currentFile != null)
                 {
@@ -97,13 +146,11 @@ namespace SimpleIDE.Views
             {
                 OutputBox.Text = "⚠️ ВНИМАНИЕ: Бекенд не доступен!\n\n" +
                                 "Для работы компилятора необходимо запустить бекенд:\n" +
-                                "1. Откройте командную строку\n" +
-                                "2. Перейдите в папку:\n" +
-                                "   cd D:/BGTU/IAS-2025/IAS-2025/Debug/OnlineCompiler/backend\n" +
-                                "3. Запустите:\n" +
-                                "   python main.py\n" +
-                                "4. Должно появиться: Uvicorn running on http://localhost:8000\n\n" +
-                                "После запуска бекенда нажмите кнопку '🔄 Обновить'";
+                                "Командная строка разработчика (обязательно в Visual Studio)" +
+                                "" +
+                                "cd D:/BGTU/IAS-2025/IAS-2025/Debug/OnlineCompiler/backend\n" +
+                                "" +
+                                "python main.py\n";
             }
         }
 
@@ -136,7 +183,7 @@ namespace SimpleIDE.Views
                 IsExpanded = true
             };
 
-            if (folder.SubFolders != null)
+            if (folder.SubFolders != null && folder.SubFolders.Any())
             {
                 foreach (var subFolder in folder.SubFolders)
                 {
@@ -144,7 +191,7 @@ namespace SimpleIDE.Views
                 }
             }
 
-            if (folder.Files != null)
+            if (folder.Files != null && folder.Files.Any())
             {
                 foreach (var file in folder.Files)
                 {
@@ -184,7 +231,6 @@ namespace SimpleIDE.Views
 
         private void OpenFile(FileItem file)
         {
-            // Проверяем, не открыт ли уже этот файл
             var existingTab = _openFiles.FirstOrDefault(x => x.Value.Id == file.Id).Key;
             if (existingTab != null)
             {
@@ -192,7 +238,6 @@ namespace SimpleIDE.Views
                 return;
             }
 
-            // Создаем новую вкладку с заголовком
             var tabItem = new TabItem
             {
                 Header = file.Name,
@@ -208,7 +253,6 @@ namespace SimpleIDE.Views
 
         private async void FileTab_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            // Сохраняем текущий файл перед переключением
             if (_currentFile != null && CodeEditor != null)
             {
                 _currentFile.Content = CodeEditor.Text;
@@ -259,7 +303,6 @@ namespace SimpleIDE.Views
             {
                 var file = _openFiles[tabItem];
 
-                // Проверяем наличие несохраненных изменений
                 if (_hasUnsavedChanges && _currentFile?.Id == file.Id)
                 {
                     var result = MessageBox.Show($"Сохранить изменения в файле '{file.Name}'?",
@@ -278,7 +321,6 @@ namespace SimpleIDE.Views
                     }
                 }
 
-                // Закрываем вкладку
                 FileTabs.Items.Remove(tabItem);
                 _openFiles.Remove(tabItem);
 
@@ -356,11 +398,36 @@ namespace SimpleIDE.Views
             var dialog = new InputDialog($"Введите имя файла в папке '{folder.Name}'");
             if (dialog.ShowDialog() == true && !string.IsNullOrWhiteSpace(dialog.Answer))
             {
-                var newFile = await App.FileSystemService.CreateFileAsync(dialog.Answer, "", folder.Id);
+                await App.FileSystemService.CreateFileAsync(dialog.Answer, "", folder.Id);
+
                 await LoadFileTree();
-                OpenFile(newFile);
+
+                var newFile = await FindFileByName(dialog.Answer, folder.Id);
+                if (newFile != null)
+                {
+                    OpenFile(newFile);
+                }
             }
         }
+        private async Task<FileItem?> FindFileByName(string fileName, int folderId)
+        {
+            var folders = await App.FileSystemService.GetRootFoldersAsync();
+            return FindFileInFolders(folders, fileName, folderId);
+        }
+        private FileItem? FindFileInFolders(List<Folder> folders, string fileName, int folderId)
+        {
+            foreach (var folder in folders)
+            {
+                if (folder.Id == folderId)
+                {
+                    return folder.Files.FirstOrDefault(f => f.Name == fileName);
+                }
+
+                var found = FindFileInFolders(folder.SubFolders.ToList(), fileName, folderId);
+                if (found != null) return found;
+            }
+            return null;
+        }   
 
         private async Task CreateFolderInFolder(Folder folder)
         {
@@ -535,10 +602,9 @@ output oct;
             OutputBox.Text = "";
         }
 
-        private async void Refresh_Click(object sender, RoutedEventArgs e)
+        private async void SaveAllButton_Click(object sender, RoutedEventArgs e)
         {
-            await LoadFileTree();
-            await CheckBackendConnection();
+            SaveAllFiles();
         }
         private void ThemeButton_Click(object sender, RoutedEventArgs e)
         {
@@ -552,7 +618,7 @@ output oct;
         {
             ThemeService.ApplyTheme(AppTheme.PickMe);
             RefreshAllStyles();
-            UpdateButtonTexts(); // Явно вызываем обновление текстов
+            UpdateButtonTexts(); 
         }
 
         private void ThemeDark_Click(object sender, RoutedEventArgs e)
@@ -584,10 +650,9 @@ output oct;
                 ExampleButton.Content = ThemeService.GetLocalizedString("ExampleButtonText", "📋 Пример");
                 AdminButton.Content = ThemeService.GetLocalizedString("AdminButtonText", "👑 Стать администратором");
                 UserManagementButton.Content = ThemeService.GetLocalizedString("UsersButtonText", "👥 Пользователи");
-                RefreshButton.Content = ThemeService.GetLocalizedString("RefreshButtonText", "🔄 Обновить");
+                SaveAllButton.Content = ThemeService.GetLocalizedString("SaveAllButtonText", "💾 Сохранить всё");
                 LogoutButton.Content = ThemeService.GetLocalizedString("LogoutButtonText", "🚪 Выйти");
 
-                // Обновляем заголовки
                 LeftPanelTitle.Text = ThemeService.GetLocalizedString("ProjectTitle", "Мои проекты");
                 RightClickHint.Text = ThemeService.GetLocalizedString("RightClickHint", "Правой кнопкой мыши для создания");
                 OutputTitle.Text = ThemeService.GetLocalizedString("OutputTitle", "ВЫВОД ПРОГРАММЫ");
@@ -599,12 +664,11 @@ output oct;
             }
             else
             {
-                // Восстанавливаем стандартные тексты
                 RunButton.Content = "▶ Запустить";
                 ExampleButton.Content = "📋 Пример";
                 AdminButton.Content = "👑 Стать администратором";
                 UserManagementButton.Content = "👥 Пользователи";
-                RefreshButton.Content = "🔄 Обновить";
+                SaveAllButton.Content = "💾 Сохранить всё";
                 LogoutButton.Content = "🚪 Выйти";
 
                 LeftPanelTitle.Text = "Мои проекты";
@@ -620,24 +684,18 @@ output oct;
 
         private void RefreshAllStyles()
         {
-            // Обновляем фон главного окна
             Background = (SolidColorBrush)App.Current.Resources["BackgroundDark"];
 
-            // Обновляем дерево файлов
             FileTreeView.Background = (SolidColorBrush)App.Current.Resources["BackgroundLight"];
             FileTreeView.Foreground = (SolidColorBrush)App.Current.Resources["TextPrimary"];
 
-            // Обновляем дерево вкладок
             FileTabs.Background = (SolidColorBrush)App.Current.Resources["BackgroundLight"];
 
-            // Обновляем Output
             OutputBox.Background = (SolidColorBrush)App.Current.Resources["BackgroundDark"];
             OutputBox.Foreground = (SolidColorBrush)App.Current.Resources["TextPrimary"];
 
-            // Обновляем тексты кнопок
             UpdateButtonTexts();
 
-            // Обновляем текст приветствия в OutputBox
             if (ThemeService.CurrentTheme == AppTheme.PickMe)
             {
                 OutputBox.Text = ThemeService.GetLocalizedString("WelcomeText", "✨ Добро пожаловать в SimpleIDE! ✨");
@@ -650,7 +708,6 @@ output oct;
 
 
 
-        // Вспомогательный метод для поиска дочерних элементов
         private IEnumerable<T> FindVisualChildren<T>(DependencyObject parent) where T : DependencyObject
         {
             for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
@@ -684,7 +741,6 @@ output oct;
             }
         }
         
-        // Обновление информации о пользователе 
         private void UpdateUserInfo()
         {
             var currentUser = App.AuthService.CurrentUser;
@@ -716,7 +772,6 @@ output oct;
 
         private async void UserManagement_Click(object sender, RoutedEventArgs e)
         {
-            // Упрощенная проверка - просто проверяем свойство IsAdmin
             if (!App.AuthService.IsAdmin)
             {
                 MessageBox.Show("У вас нет прав администратора!",
@@ -728,7 +783,6 @@ output oct;
             userWindow.Owner = this;
             userWindow.ShowDialog();
 
-            // После закрытия окна управления обновляем статус
             await App.AuthService.RefreshCurrentUserAsync();
             UpdateAdminUI();
         }

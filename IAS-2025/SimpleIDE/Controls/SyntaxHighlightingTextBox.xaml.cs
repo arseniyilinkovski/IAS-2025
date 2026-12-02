@@ -311,7 +311,7 @@ namespace SimpleIDE.Controls
             Editor.Clear();
         }
 
-        // Системные шаблоны
+        //системные шаблоны (их пока мало, так что без бд)
         private void InsertMainTemplate_Click(object sender, RoutedEventArgs e) => InsertText(@"main{
     output ""Hello World!"";
 }");
@@ -324,8 +324,8 @@ namespace SimpleIDE.Controls
     output sum;
 }");
 
-        private void InsertFunctionTemplate_Click(object sender, RoutedEventArgs e) => InsertText(@"int function name(int param arg1, int param arg2){
-    int var result = arg1 + arg2;
+        private void InsertFunctionTemplate_Click(object sender, RoutedEventArgs e) => InsertText(@"int function get_sum(int param argOne, int param argTwo){
+    int var result = argOne + argTwo;
     return result;
 }");
 
@@ -352,7 +352,7 @@ namespace SimpleIDE.Controls
         private void Paste_Click(object sender, RoutedEventArgs e) => Editor.Paste();
         private void ClearAll_Click(object sender, RoutedEventArgs e) { Editor.Clear(); Text = ""; SetValue(TextProperty, ""); }
 
-        // Шаблоны пользователя
+        //пользовательские щаблоны
         private async Task LoadUserTemplates()
         {
             if (App.TemplateService == null) return;
@@ -373,7 +373,7 @@ namespace SimpleIDE.Controls
                 {
                     var menuItem = new MenuItem { Header = $"📄 {template.Name}", ToolTip = template.Description };
 
-                    // Подменю
+                    
                     var insertItem = new MenuItem { Header = "✏️ Вставить" };
                     insertItem.Click += (s, e) => InsertAtCursor(template.Content);
                     menuItem.Items.Add(insertItem);
@@ -417,7 +417,7 @@ namespace SimpleIDE.Controls
                 }
             }
         }
-        // Показать все шаблоны
+        
         private async void ShowAllTemplates_Click(object sender, RoutedEventArgs e)
         {
             if (App.TemplateService == null) return;
@@ -445,7 +445,6 @@ namespace SimpleIDE.Controls
             MessageBox.Show(message, "Мои шаблоны", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
-        // Очистить все пользовательские шаблоны
         private async void ClearUserTemplates_Click(object sender, RoutedEventArgs e)
         {
             if (App.TemplateService == null) return;
@@ -476,7 +475,6 @@ namespace SimpleIDE.Controls
             SetValue(TextProperty, Editor.Text);
         }
 
-        // Добавление шаблона
         private async void AddAsTemplate_Click(object sender, RoutedEventArgs e)
         {
             var selectedText = Editor.SelectedText;
@@ -491,7 +489,6 @@ namespace SimpleIDE.Controls
             var dialog = new Views.InputDialog("✨ Введите название шаблона ✨", false);
             if (dialog.ShowDialog() == true && !string.IsNullOrWhiteSpace(dialog.Answer))
             {
-                // Проверка на существование шаблона с таким именем
                 var existingTemplates = await App.TemplateService.GetUserTemplatesAsync();
                 if (existingTemplates.Any(t => t.Name == dialog.Answer))
                 {

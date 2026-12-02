@@ -9,11 +9,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="images\logo.jpg" />
     <None Remove="images\logo.png" />
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="ViewModels\" />
     <Folder Include="Helpers\" />
   </ItemGroup>
 
@@ -35,6 +35,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="images\logo.jpg">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
     <Resource Include="images\logo.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Resource>

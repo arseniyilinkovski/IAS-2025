@@ -19,9 +19,7 @@ namespace SimpleIDE.Services
 {
     public class GoogleAuthService
     {
-        private const string ClientId = ""; 
-        private const string ClientSecret = ""; 
-        private const string RedirectUri = "http://localhost:8080/";
+        
 
         private HttpListener? _httpListener;
         private TaskCompletionSource<AuthorizationCodeResponseUrl?>? _taskCompletionSource;
@@ -84,13 +82,13 @@ namespace SimpleIDE.Services
                 Error = response["error"]
             };
 
-            // Отправляем HTML ответ с правильной кодировкой UTF-8
             string responseString = @"
             <!DOCTYPE html>
             <html>
             <head>
                 <meta charset=""UTF-8"">
                 <title>Успешный вход</title>
+                <link rel='icon' type='image/jpg' href='../images/logo.jpg'>
                 <style>
                     body { font-family: Arial, sans-serif; text-align: center; padding: 50px; }
                     h1 { color: #4CAF50; }
@@ -154,7 +152,6 @@ namespace SimpleIDE.Services
                 using var httpClient = new HttpClient();
                 httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {credential.Token.AccessToken}");
 
-                // Запрашиваем информацию о пользователе
                 var response = await httpClient.GetAsync("https://www.googleapis.com/oauth2/v2/userinfo");
                 var json = await response.Content.ReadAsStringAsync();
 

@@ -13,7 +13,6 @@ namespace SimpleIDE.Views
 
         private async void UserManagementWindow_Loaded(object sender, RoutedEventArgs e)
         {
-            // Просто проверяем свойство IsAdmin
             if (!App.AuthService.IsAdmin)
             {
                 MessageBox.Show("У вас нет прав администратора!",
@@ -36,7 +35,6 @@ namespace SimpleIDE.Views
         {
             if (e.Column.DisplayIndex == 3)
             {
-                // Проверяем права перед сохранением
                 if (!App.AuthService.IsAdmin)
                 {
                     MessageBox.Show("У вас нет прав администратора! Изменения не сохранены.",
@@ -59,10 +57,8 @@ namespace SimpleIDE.Views
                         MessageBox.Show($"Статус пользователя '{user.Username}' изменен!", "Успех",
                             MessageBoxButton.OK, MessageBoxImage.Information);
 
-                        // Обновляем текущего пользователя
                         await App.AuthService.RefreshCurrentUserAsync();
 
-                        // Обновляем UI главного окна
                         var mainWindow = Application.Current.Windows
                             .OfType<MainWindow>()
                             .FirstOrDefault();

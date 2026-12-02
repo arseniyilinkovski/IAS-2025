@@ -5,9 +5,7 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <!-- Стили -->
                 <ResourceDictionary Source="/Styles/MainStyles.xaml"/>
-                <!-- Тема по умолчанию (Dark) -->
                 <ResourceDictionary Source="/Themes/DarkColors.xaml"/>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>

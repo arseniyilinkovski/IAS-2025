@@ -23,7 +23,6 @@ namespace SimpleIDE.Services
 
             var resources = Application.Current.Resources;
 
-            // Удаляем старые цвета и тексты
             var toRemove = resources.MergedDictionaries
                 .Where(d => d.Source?.OriginalString.Contains("Colors") == true ||
                            d.Source?.OriginalString.Contains("Texts") == true)
@@ -34,7 +33,6 @@ namespace SimpleIDE.Services
                 resources.MergedDictionaries.Remove(dict);
             }
 
-            // Загружаем цвета
             var colorDict = new ResourceDictionary();
             string themePath;
 
@@ -60,7 +58,6 @@ namespace SimpleIDE.Services
             colorDict.Source = new Uri(themePath, UriKind.RelativeOrAbsolute);
             resources.MergedDictionaries.Add(colorDict);
 
-            // Для PickMe темы загружаем забавные тексты
             if (theme == AppTheme.PickMe)
             {
                 var textDict = new ResourceDictionary();

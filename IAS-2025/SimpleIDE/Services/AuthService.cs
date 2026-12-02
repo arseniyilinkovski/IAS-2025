@@ -27,21 +27,9 @@ namespace SimpleIDE.Services
                 return (false, "Пароль не должен превышать 50 символов");
 
             bool hasDigit = password.Any(char.IsDigit);
-            bool hasUpper = password.Any(char.IsUpper);
-            bool hasLower = password.Any(char.IsLower);
 
-            // Собираем требования
-            var missingRequirements = new List<string>();
-
-            if (!hasDigit) missingRequirements.Add("цифру");
-            if (!hasUpper) missingRequirements.Add("заглавную букву");
-            if (!hasLower) missingRequirements.Add("строчную букву");
-
-            if (missingRequirements.Any())
-            {
-                string message = $"Пароль должен содержать: {string.Join(", ", missingRequirements)}";
-                return (false, message);
-            }
+            if (!hasDigit)
+                return (false, "Пароль должен содержать хотя бы одну цифру");
 
             return (true, "Пароль надежный");
         }
@@ -102,7 +90,7 @@ namespace SimpleIDE.Services
 
         public async Task<bool> MakeAdminAsync(string password, int userId)
         {
-            if (password != "AdminPass123!") return false;
+            if (password != "SecretAdminPass") return false;
 
             using var context = CreateContext();
             var user = await context.Users.FindAsync(userId);
@@ -143,7 +131,6 @@ namespace SimpleIDE.Services
 
             if (user == null)
             {
-                // Создаем нового пользователя
                 user = new User
                 {
                     Username = login,

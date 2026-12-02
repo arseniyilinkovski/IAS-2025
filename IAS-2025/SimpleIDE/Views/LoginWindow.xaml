@@ -1,10 +1,24 @@
 ﻿<Window x:Class="SimpleIDE.Views.LoginWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="SimpleIDE - Вход" Height="600" Width="800"
+        xmlns:vm="clr-namespace:SimpleIDE.ViewModels"
+        xmlns:conv="clr-namespace:SimpleIDE.Converters"
+        Title="GabarIDE - Вход" Height="550" Width="800"
         WindowStartupLocation="CenterScreen"
         Background="#F5F5F5"
-        Icon="/images/logo.png">
+        Icon="/images/logo.jpg">
+
+    <Window.Resources>
+        <conv:BoolToLoginTextConverter x:Key="BoolToLoginText"/>
+        <conv:BoolToLoginButtonTextConverter x:Key="BoolToLoginButtonText"/>
+        <conv:BoolToToggleTextConverter x:Key="BoolToToggleText"/>
+        <conv:InverseBoolConverter x:Key="InverseBoolConverter"/>
+        <conv:InverseVisibilityConverter x:Key="InverseVisibilityConverter"/>
+    </Window.Resources>
+
+    <Window.DataContext>
+        <vm:LoginViewModel/>
+    </Window.DataContext>
 
     <Grid>
         <Grid.ColumnDefinitions>
@@ -15,7 +29,7 @@
         <!-- Левая панель с брендом -->
         <Border Grid.Column="0" Background="#6C63FF">
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="20">
-                <TextBlock Text="SimpleIDE" FontSize="42" FontWeight="Bold" Foreground="White"/>
+                <TextBlock Text="GabarIDE" FontSize="42" FontWeight="Bold" Foreground="White"/>
                 <TextBlock Text="Лучшая среда разработки" FontSize="18" Foreground="#E0E0E0" Margin="0,10,0,0"/>
                 <Border Height="2" Width="50" Background="#FF6584" Margin="0,20,0,0"/>
                 <TextBlock Text="Пишите, компилируйте и управляйте" 
@@ -30,60 +44,70 @@
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel Margin="40">
                     <!-- Заголовок -->
-                    <TextBlock x:Name="TitleText" Text="Вход" FontSize="28" FontWeight="SemiBold" 
+                    <TextBlock Text="{Binding IsLoginMode, Converter={StaticResource BoolToLoginText}}"
+                               FontSize="28" FontWeight="SemiBold" 
                                Foreground="#333" Margin="0,0,0,30"/>
 
                     <!-- Поле имя пользователя -->
-                    <TextBox x:Name="UsernameBox" Style="{StaticResource ModernTextBox}"
-                             Margin="0,0,0,20" Text=""
-                             VerticalContentAlignment="Center"/>
+                    <TextBlock Text="Имя пользователя" Foreground="#666" FontSize="12" Margin="0,0,0,5"/>
+                    <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource ModernTextBox}"
+                             Margin="0,0,0,20" VerticalContentAlignment="Center"/>
 
                     <!-- Поле пароля -->
-                    <PasswordBox x:Name="PasswordBox" Style="{StaticResource ModernPasswordBox}"
-                                 Margin="0,0,0,20"
-                                 VerticalContentAlignment="Center"
-                                 PasswordChanged="PasswordBox_PasswordChanged"/>
+                    <TextBlock Text="Пароль" Foreground="#666" FontSize="12" Margin="0,0,0,5"/>
+                    <PasswordBox x:Name="PasswordBox" 
+             Style="{StaticResource ModernPasswordBox}"
+             Margin="0,0,0,20" VerticalContentAlignment="Center"/>
 
+                    <!-- Индикатор сложности пароля (показываем только когда есть введённый пароль) -->
                     <!-- Индикатор сложности пароля -->
                     <Border x:Name="PasswordStrengthBorder" 
-                            Background="#F5F5F5" CornerRadius="8" Padding="12" 
-                            Margin="0,0,0,20" BorderBrush="#E0E0E0" BorderThickness="1"
-                            Visibility="Collapsed">
+        Background="#F5F5F5" CornerRadius="8" Padding="12" 
+        Margin="0,0,0,20" BorderBrush="#E0E0E0" BorderThickness="1"
+        Visibility="{Binding IsLoginMode, Converter={StaticResource InverseVisibilityConverter}}">
                         <StackPanel>
-                            <TextBlock x:Name="PasswordStrengthText" Text="Сложность пароля:" 
-                                       FontSize="12" FontWeight="SemiBold" 
-                                       Foreground="#666" Margin="0,0,0,8"/>
-                            <ProgressBar x:Name="PasswordStrengthBar" Height="6" 
-                                         Minimum="0" Maximum="100" Value="0"
-                                         Background="#E0E0E0" BorderThickness="0"/>
-                            <TextBlock x:Name="PasswordRequirementsText" Text="" 
-                                       FontSize="10" Foreground="#888" Margin="0,8,0,0" 
-                                       TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding PasswordStrengthText, StringFormat='Сложность пароля: {0}'}" 
+                   FontSize="12" FontWeight="SemiBold" 
+                   Foreground="#666" Margin="0,0,0,8"/>
+
+                            <ProgressBar Value="{Binding PasswordStrength}" Height="6" 
+                     Minimum="0" Maximum="100"
+                     Background="#E0E0E0" BorderThickness="0"/>
+
+                            <TextBlock Text="{Binding PasswordRequirements}" 
+                   FontSize="10" Foreground="#888" Margin="0,8,0,0" 
+                   TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>
 
                     <!-- Кнопка действия -->
-                    <Button x:Name="ActionButton" Content="Войти" 
+                    <Button Content="{Binding IsLoginMode, Converter={StaticResource BoolToLoginButtonText}}"
+                            Command="{Binding LoginCommand}"
+                            IsEnabled="{Binding IsLoading, Converter={StaticResource InverseBoolConverter}}"
                             Background="#6C63FF" Foreground="White"
                             Style="{StaticResource ModernButton}"
-                            FontSize="16" Height="45"
-                            Click="ActionButton_Click"/>
-                    <Button x:Name="GoogleButton" Content="G Войти через Google" 
-        Background="#DB4437" Foreground="White"
-        Style="{StaticResource ModernButton}"
-        FontSize="14" Height="45" Margin="0,10,0,0"
-        Click="GoogleButton_Click"/>
-                    <Separator Margin="0,15,0,15"/>
+                            FontSize="16" Height="45"/>
 
+                    <!-- Кнопка Google -->
+                    <Button Content="G Войти через Google" 
+                            Command="{Binding GoogleLoginCommand}"
+                            IsEnabled="{Binding IsLoading, Converter={StaticResource InverseBoolConverter}}"
+                            Background="#DB4437" Foreground="White"
+                            Style="{StaticResource ModernButton}"
+                            FontSize="14" Height="45" Margin="0,10,0,0"/>
 
                     <!-- Ссылка для переключения режима -->
-                    <TextBlock x:Name="ToggleText" Text="Нет аккаунта? Зарегистрироваться" 
+                    <TextBlock Text="{Binding IsLoginMode, Converter={StaticResource BoolToToggleText}}"
                                TextAlignment="Center" Margin="0,20,0,0" Cursor="Hand"
-                               Foreground="#6C63FF" TextDecorations="Underline"
-                               MouseLeftButtonDown="ToggleMode_Click"/>
+                               Foreground="#6C63FF" TextDecorations="Underline">
+                        <TextBlock.InputBindings>
+                            <MouseBinding Command="{Binding ToggleModeCommand}" Gesture="LeftClick"/>
+                        </TextBlock.InputBindings>
+                    </TextBlock>
 
                     <!-- Сообщение об ошибке -->
-                    <TextBlock x:Name="MessageText" Text="" Foreground="#F44336" 
+                    <TextBlock Text="{Binding Message}" Foreground="#F44336" 
                                Margin="0,10,0,0" TextAlignment="Center" FontSize="12"/>
                 </StackPanel>
             </ScrollViewer>

@@ -18,7 +18,6 @@ namespace SimpleIDE.Services
         {
             try
             {
-                // Нормализуем переносы строк
                 var normalizedCode = code.Replace("\r\n", "\n").Replace("\r", "\n");
 
                 var lines = normalizedCode.Split('\n');
@@ -34,10 +33,8 @@ namespace SimpleIDE.Services
 
                 var response = await _httpClient.PostAsync($"{BASE_URL}/api/execute", content);
 
-                // Читаем как массив байтов
                 var responseBytes = await response.Content.ReadAsByteArrayAsync();
 
-                // Конвертируем из CP1251 в UTF-8
                 var win1251 = Encoding.GetEncoding(1251);
                 var responseText = win1251.GetString(responseBytes);
 
@@ -45,7 +42,6 @@ namespace SimpleIDE.Services
 
                 if (result != null && result.success)
                 {
-                    // Ручная замена проблемных символов
                     var fixedOutput = FixRussianX(result.output);
                     return fixedOutput;
                 }
@@ -72,30 +68,25 @@ namespace SimpleIDE.Services
 
             try
             {
-                // Конвертируем обратно в байты CP1251, затем в UTF-8
                 var win1251 = Encoding.GetEncoding(1251);
                 var utf8 = Encoding.UTF8;
 
-                // Получаем байты в CP1251
                 var bytes = win1251.GetBytes(text);
 
-                // Специальная обработка для буквы "х" (0xF5)
                 for (int i = 0; i < bytes.Length; i++)
                 {
-                    if (bytes[i] == 0xF5) // Буква "х" в CP1251
+                    if (bytes[i] == 0xF5) 
                     {
-                        // Заменяем на правильную UTF-8 последовательность
                         var newBytes = new List<byte>();
                         newBytes.AddRange(bytes.Take(i));
-                        newBytes.Add(0xD1); // Первый байт "х" в UTF-8
-                        newBytes.Add(0x85); // Второй байт "х" в UTF-8
+                        newBytes.Add(0xD1); 
+                        newBytes.Add(0x85); 
                         newBytes.AddRange(bytes.Skip(i + 1));
                         bytes = newBytes.ToArray();
-                        i++; // Пропускаем добавленный байт
+                        i++; 
                     }
                 }
 
-                // Конвертируем в UTF-8 строку
                 return utf8.GetString(bytes);
             }
             catch
